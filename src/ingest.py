@@ -8,8 +8,8 @@ from pathlib import Path
 import pymupdf
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from src.config import (
@@ -17,9 +17,8 @@ from src.config import (
     CHROMA_DIR,
     EXTRACTED_IMAGES_DIR,
     MANUALS_DIR,
-    OPENAI_EMBEDDING_MODEL,
-    OPENAI_VISION_MODEL,
 )
+from src.llm_factory import extract_text, get_embeddings, get_vision_llm
 
 
 def encode_image_base64(image_path: Path) -> str:
@@ -27,7 +26,7 @@ def encode_image_base64(image_path: Path) -> str:
 
 
 def describe_manual_figure(
-    vision_llm: ChatOpenAI, image_path: Path, source_name: str, page_num: int, page_context: str
+    vision_llm: BaseChatModel, image_path: Path, source_name: str, page_num: int, page_context: str
 ) -> str:
     """Utilise le LLM multimodal pour décrire précisément une figure/pictogramme extrait d'un manuel PDF."""
     b64 = encode_image_base64(image_path)
@@ -50,14 +49,14 @@ def describe_manual_figure(
         ]
     )
     response = vision_llm.invoke([msg])
-    return str(response.content).strip()
+    return extract_text(response.content)
 
 
 def extract_documents_from_pdfs(use_vision: bool = True) -> list[Document]:
     """Extrait les passages textuels et les images/figures de tous les manuels PDF."""
     EXTRACTED_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     splitter = RecursiveCharacterTextSplitter(chunk_size=700, chunk_overlap=120)
-    vision_llm = ChatOpenAI(model=OPENAI_VISION_MODEL, temperature=0) if use_vision else None
+    vision_llm = get_vision_llm(temperature=0) if use_vision else None
 
     documents: list[Document] = []
     pdf_files = sorted(MANUALS_DIR.glob("*.pdf"))
@@ -136,7 +135,7 @@ def build_vectorstore(reset: bool = True) -> Chroma:
         shutil.rmtree(CHROMA_DIR)
 
     docs = extract_documents_from_pdfs(use_vision=True)
-    embeddings = OpenAIEmbeddings(model=OPENAI_EMBEDDING_MODEL)
+    embeddings = get_embeddings()
 
     vectorstore = Chroma.from_documents(
         documents=docs,

@@ -5,16 +5,15 @@ from pathlib import Path
 from typing import Optional
 
 from langchain_chroma import Chroma
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 from src.config import (
     CHROMA_COLLECTION_NAME,
     CHROMA_DIR,
-    OPENAI_EMBEDDING_MODEL,
-    OPENAI_VISION_MODEL,
     USER_PHOTOS_DIR,
 )
+from src.llm_factory import extract_text, get_embeddings, get_vision_llm
 
 
 def _encode_image(path: Path) -> str:
@@ -59,7 +58,7 @@ def _get_vectorstore() -> Chroma:
             f"La base ChromaDB est introuvable dans {CHROMA_DIR}. "
             "Exécutez d'abord `poetry run python -m src.ingest`."
         )
-    embeddings = OpenAIEmbeddings(model=OPENAI_EMBEDDING_MODEL)
+    embeddings = get_embeddings()
     return Chroma(
         collection_name=CHROMA_COLLECTION_NAME,
         persist_directory=str(CHROMA_DIR),
@@ -67,7 +66,7 @@ def _get_vectorstore() -> Chroma:
     )
 
 
-def _analyze_user_photo(vision_llm: ChatOpenAI, photo_path: Path, question: str) -> str:
+def _analyze_user_photo(vision_llm: BaseChatModel, photo_path: Path, question: str) -> str:
     """Analyse la photo fournie par le client pour enrichir la requête de recherche RAG."""
     b64 = _encode_image(photo_path)
     mime = _mime_for_path(photo_path)
@@ -85,13 +84,13 @@ def _analyze_user_photo(vision_llm: ChatOpenAI, photo_path: Path, question: str)
         ]
     )
     resp = vision_llm.invoke([msg])
-    return str(resp.content).strip()
+    return extract_text(resp.content)
 
 
 def query_multimodal_rag(question: str, photo_ref: Optional[str] = None) -> str:
     """Recherche des passages texte et des figures dans ChromaDB et génère une réponse sourcée."""
     vectorstore = _get_vectorstore()
-    vision_llm = ChatOpenAI(model=OPENAI_VISION_MODEL, temperature=0)
+    vision_llm = get_vision_llm(temperature=0)
 
     photo_path = resolve_photo_path(photo_ref)
     photo_analysis = ""
@@ -174,4 +173,4 @@ def query_multimodal_rag(question: str, photo_ref: Optional[str] = None) -> str:
     )
 
     response = vision_llm.invoke([system_msg, HumanMessage(content=user_content)])
-    return str(response.content)
+    return extract_text(response.content)

@@ -28,11 +28,12 @@ START ──► agent_orchestrateur ──► END (réponse finale)
 
 ## Démarrage rapide
 
-### 1. Configurer la clé API OpenAI
-Copiez `.env.example` vers `.env` et renseignez votre clé `OPENAI_API_KEY` :
+### 1. Configurer la clé API (Google Gemini gratuit par défaut, ou OpenAI)
+Copiez `.env.example` vers `.env` et renseignez votre clé `GOOGLE_API_KEY` (gratuite sur https://aistudio.google.com/apikey) :
 ```powershell
 Copy-Item .env.example .env
 ```
+*(Pour utiliser OpenAI à la place, définissez `LLM_PROVIDER=openai` et `OPENAI_API_KEY=...` dans `.env`.)*
 
 ### 2. Installer les dépendances (Poetry)
 ```powershell

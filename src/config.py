@@ -14,6 +14,13 @@ EXTRACTED_IMAGES_DIR = DATA_DIR / "extracted_images"
 WARRANTIES_FILE = DATA_DIR / "warranties.json"
 CHROMA_DIR = PROJECT_ROOT / "chroma_db"
 
+# Fournisseur LLM ("google" par défaut, ou "openai")
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "google").strip().lower()
+
+GOOGLE_CHAT_MODEL = os.getenv("GOOGLE_CHAT_MODEL", "gemini-2.5-flash")
+GOOGLE_VISION_MODEL = os.getenv("GOOGLE_VISION_MODEL", "gemini-2.5-flash")
+GOOGLE_EMBEDDING_MODEL = os.getenv("GOOGLE_EMBEDDING_MODEL", "models/gemini-embedding-001")
+
 OPENAI_CHAT_MODEL = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
 OPENAI_VISION_MODEL = os.getenv("OPENAI_VISION_MODEL", "gpt-4o-mini")
 OPENAI_EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")

@@ -10,14 +10,14 @@ from typing import Annotated, Literal, Optional, Sequence, TypedDict
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langchain_core.tools import BaseTool
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from pydantic import BaseModel, Field
 
-from src.config import MCP_SERVER_URL, OPENAI_CHAT_MODEL
+from src.config import MCP_SERVER_URL
+from src.llm_factory import extract_text, get_chat_llm
 from src.warranty_tool import consulter_garantie
 
 
@@ -61,11 +61,11 @@ async def load_mcp_tools(mcp_url: str = MCP_SERVER_URL) -> list[BaseTool]:
 
 def compile_sav_graph(
     mcp_tools: Sequence[BaseTool],
-    model_name: str = OPENAI_CHAT_MODEL,
+    model_name: Optional[str] = None,
     with_memory: bool = False,
 ):
     """Construit et compile le graphe LangGraph multi-agents SAV."""
-    base_llm = ChatOpenAI(model=model_name, temperature=0)
+    base_llm = get_chat_llm(model_name=model_name, temperature=0)
     router_llm = base_llm.with_structured_output(RoutingDecision)
 
     doc_tools = list(mcp_tools)
@@ -138,7 +138,7 @@ def compile_sav_graph(
         response = await llm_doc.ainvoke([system_msg] + state["messages"])
         update: dict = {"messages": [response]}
         if isinstance(response, AIMessage) and not response.tool_calls:
-            update["final_response"] = str(response.content)
+            update["final_response"] = extract_text(response.content)
         return update
 
     def route_documentaire(
@@ -163,7 +163,7 @@ def compile_sav_graph(
         response = await llm_garantie.ainvoke([system_msg] + state["messages"])
         update: dict = {"messages": [response]}
         if isinstance(response, AIMessage) and not response.tool_calls:
-            update["final_response"] = str(response.content)
+            update["final_response"] = extract_text(response.content)
         return update
 
     def route_garantie(
@@ -219,7 +219,7 @@ def compile_sav_graph(
 
 async def build_sav_graph(
     mcp_url: str = MCP_SERVER_URL,
-    model_name: str = OPENAI_CHAT_MODEL,
+    model_name: Optional[str] = None,
     with_memory: bool = False,
 ):
     """Charge les outils MCP distants puis compile le graphe LangGraph SAV."""
