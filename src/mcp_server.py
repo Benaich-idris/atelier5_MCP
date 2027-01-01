@@ -9,6 +9,7 @@ mcp = FastMCP(
     name="sav-rag-mcp-server",
     host=MCP_SERVER_HOST,
     port=MCP_SERVER_PORT,
+    stateless_http=True,
 )
 
 
