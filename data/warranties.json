@@ -1,0 +1,42 @@
+{
+  "PX200-0042": {
+    "numero_serie": "PX200-0042",
+    "modele": "Imprimante Laser PX-200",
+    "client": "Amine Benali",
+    "date_achat": "2026-03-15",
+    "duree_garantie_mois": 24,
+    "date_fin_garantie": "2028-03-15",
+    "couverture": "Pièces, main-d'œuvre et remplacement standard",
+    "centre_sav": "Centre SAV Casablanca"
+  },
+  "PX200-0011": {
+    "numero_serie": "PX200-0011",
+    "modele": "Imprimante Laser PX-200",
+    "client": "Salma El Idrissi",
+    "date_achat": "2023-01-10",
+    "duree_garantie_mois": 24,
+    "date_fin_garantie": "2025-01-10",
+    "couverture": "Pièces et main-d'œuvre",
+    "centre_sav": "Centre SAV Rabat"
+  },
+  "PX200-0099": {
+    "numero_serie": "PX200-0099",
+    "modele": "Imprimante Laser PX-200",
+    "client": "Youssef Tazi",
+    "date_achat": "2025-11-20",
+    "duree_garantie_mois": 36,
+    "date_fin_garantie": "2028-11-20",
+    "couverture": "Extension Premium 36 mois (échange J+1)",
+    "centre_sav": "Centre SAV Casablanca"
+  },
+  "RX500-0108": {
+    "numero_serie": "RX500-0108",
+    "modele": "Routeur Fibre RX-500",
+    "client": "Nadia Chraibi",
+    "date_achat": "2025-09-01",
+    "duree_garantie_mois": 24,
+    "date_fin_garantie": "2027-09-01",
+    "couverture": "Pièces et main-d'œuvre",
+    "centre_sav": "Centre SAV Marrakech"
+  }
+}
