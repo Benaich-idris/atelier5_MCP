@@ -17,8 +17,8 @@ CHROMA_DIR = PROJECT_ROOT / "chroma_db"
 # Fournisseur LLM ("google" par défaut, ou "openai")
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "google").strip().lower()
 
-GOOGLE_CHAT_MODEL = os.getenv("GOOGLE_CHAT_MODEL", "gemini-2.5-flash")
-GOOGLE_VISION_MODEL = os.getenv("GOOGLE_VISION_MODEL", "gemini-2.5-flash")
+GOOGLE_CHAT_MODEL = os.getenv("GOOGLE_CHAT_MODEL", "gemini-3.5-flash-lite")
+GOOGLE_VISION_MODEL = os.getenv("GOOGLE_VISION_MODEL", "gemini-3.5-flash-lite")
 GOOGLE_EMBEDDING_MODEL = os.getenv("GOOGLE_EMBEDDING_MODEL", "models/gemini-embedding-001")
 
 OPENAI_CHAT_MODEL = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
